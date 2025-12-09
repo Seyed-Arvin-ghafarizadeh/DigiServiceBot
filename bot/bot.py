@@ -58,9 +58,12 @@ dp = Dispatcher(storage=storage)
 
 def register_handlers():
     """Register all bot handlers."""
-    dp.include_router(start.router)
-    dp.include_router(services.router)
+    # Register form handlers first (higher priority for form states)
     dp.include_router(forms.router)
+    # Register services handler
+    dp.include_router(services.router)
+    # Register start handler last (catch-all for non-form messages)
+    dp.include_router(start.router)
 
 
 async def main():

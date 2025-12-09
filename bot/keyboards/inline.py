@@ -3,10 +3,23 @@ from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 from typing import Dict
 
 
+def get_start_keyboard() -> InlineKeyboardMarkup:
+    """
+    Create initial start button keyboard.
+    """
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(text="🚀 شروع", callback_data="start_process")
+        ]
+    ])
+    return keyboard
+
+
 def get_services_keyboard() -> InlineKeyboardMarkup:
     """
     Create main services keyboard with professional glass-effect design.
     Uses emojis and organized layout for visual appeal.
+    Includes restart button.
     """
     keyboard = InlineKeyboardMarkup(inline_keyboard=[
         [
@@ -28,6 +41,9 @@ def get_services_keyboard() -> InlineKeyboardMarkup:
         [
             InlineKeyboardButton(text="✍️ تولید محتوا", callback_data="service_content_creation"),
             InlineKeyboardButton(text="📱 بازاریابی اجتماعی", callback_data="service_social_marketing")
+        ],
+        [
+            InlineKeyboardButton(text="🔄 شروع مجدد", callback_data="restart")
         ]
     ])
     return keyboard
@@ -35,7 +51,7 @@ def get_services_keyboard() -> InlineKeyboardMarkup:
 
 def get_service_detail_keyboard(service_key: str) -> InlineKeyboardMarkup:
     """
-    Create keyboard for service detail page with back button.
+    Create keyboard for service detail page with back button and restart button.
     """
     keyboard = InlineKeyboardMarkup(inline_keyboard=[
         [
@@ -43,6 +59,9 @@ def get_service_detail_keyboard(service_key: str) -> InlineKeyboardMarkup:
         ],
         [
             InlineKeyboardButton(text="🔙 بازگشت به خدمات", callback_data="back_to_services")
+        ],
+        [
+            InlineKeyboardButton(text="🔄 شروع مجدد", callback_data="restart")
         ]
     ])
     return keyboard
@@ -50,12 +69,16 @@ def get_service_detail_keyboard(service_key: str) -> InlineKeyboardMarkup:
 
 def get_user_type_keyboard() -> InlineKeyboardMarkup:
     """
-    Create keyboard for user type selection.
+    Create keyboard for user type selection with restart button.
     """
+    from bot.utils.texts import BUTTON_RESTART
     keyboard = InlineKeyboardMarkup(inline_keyboard=[
         [
             InlineKeyboardButton(text="👤 شخص حقیقی", callback_data="user_type_person"),
             InlineKeyboardButton(text="🏢 سازمان / شرکت", callback_data="user_type_organization")
+        ],
+        [
+            InlineKeyboardButton(text=BUTTON_RESTART, callback_data="restart")
         ]
     ])
     return keyboard
@@ -63,11 +86,40 @@ def get_user_type_keyboard() -> InlineKeyboardMarkup:
 
 def get_back_to_services_keyboard() -> InlineKeyboardMarkup:
     """
-    Create simple back to services keyboard.
+    Create simple back to services keyboard with restart button.
     """
     keyboard = InlineKeyboardMarkup(inline_keyboard=[
         [
             InlineKeyboardButton(text="🔙 بازگشت به خدمات", callback_data="back_to_services")
+        ],
+        [
+            InlineKeyboardButton(text="🔄 شروع مجدد", callback_data="restart")
+        ]
+    ])
+    return keyboard
+
+
+def get_form_step_keyboard() -> InlineKeyboardMarkup:
+    """
+    Create keyboard for form steps with restart button only.
+    """
+    from bot.utils.texts import BUTTON_RESTART
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(text=BUTTON_RESTART, callback_data="restart")
+        ]
+    ])
+    return keyboard
+
+
+def get_form_final_step_keyboard() -> InlineKeyboardMarkup:
+    """
+    Create keyboard for final form step with restart button only.
+    """
+    from bot.utils.texts import BUTTON_RESTART
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(text=BUTTON_RESTART, callback_data="restart")
         ]
     ])
     return keyboard

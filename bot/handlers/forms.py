@@ -15,7 +15,13 @@ from bot.utils.texts import (
     BUTTON_PERSON,
     BUTTON_ORGANIZATION
 )
-from bot.keyboards.inline import get_user_type_keyboard, get_back_to_services_keyboard, SERVICE_KEY_MAPPING
+from bot.keyboards.inline import (
+    get_user_type_keyboard, 
+    get_back_to_services_keyboard, 
+    get_form_step_keyboard,
+    get_form_final_step_keyboard,
+    SERVICE_KEY_MAPPING
+)
 from database.database import get_db_session
 from database.repositories import UserRepository, ServiceRequestRepository
 from database.models import UserType
@@ -46,7 +52,7 @@ async def start_request_form(callback: CallbackQuery, state: FSMContext):
     # Ask for phone number
     await callback.message.answer(
         FORM_PHONE_PROMPT,
-        reply_markup=get_back_to_services_keyboard(),
+        reply_markup=get_form_step_keyboard(),
         parse_mode="Markdown"
     )
     
@@ -61,9 +67,15 @@ async def process_phone(message: Message, state: FSMContext):
     """Process phone number input."""
     phone = message.text.strip()
     
-    # Basic phone validation (Persian/Iranian phone numbers)
-    if not phone or len(phone) < 10:
-        await message.answer(ERROR_INVALID_PHONE)
+    # Phone validation: must be exactly 11 numbers
+    # Remove any non-digit characters for validation
+    phone_digits = ''.join(filter(str.isdigit, phone))
+    
+    if not phone_digits or len(phone_digits) != 11:
+        await message.answer(
+            ERROR_INVALID_PHONE,
+            reply_markup=get_form_step_keyboard()
+        )
         return
     
     # Store phone number
@@ -72,7 +84,7 @@ async def process_phone(message: Message, state: FSMContext):
     # Ask for occupation
     await message.answer(
         FORM_OCCUPATION_PROMPT,
-        reply_markup=get_back_to_services_keyboard(),
+        reply_markup=get_form_step_keyboard(),
         parse_mode="Markdown"
     )
     
@@ -85,7 +97,10 @@ async def process_occupation(message: Message, state: FSMContext):
     occupation = message.text.strip()
     
     if not occupation:
-        await message.answer(ERROR_REQUIRED_FIELD)
+        await message.answer(
+            ERROR_REQUIRED_FIELD,
+            reply_markup=get_form_step_keyboard()
+        )
         return
     
     # Store occupation
@@ -120,11 +135,42 @@ async def process_user_type(callback: CallbackQuery, state: FSMContext):
     # Ask for demands
     await callback.message.answer(
         FORM_DEMANDS_PROMPT,
-        reply_markup=get_back_to_services_keyboard(),
+        reply_markup=get_form_final_step_keyboard(),
         parse_mode="Markdown"
     )
     
     await state.set_state(FormStates.waiting_for_demands)
+    await callback.answer()
+
+
+@router.callback_query(F.data == "form_next")
+async def handle_form_next(callback: CallbackQuery, state: FSMContext):
+    """Handle next button click in form steps."""
+    current_state = await state.get_state()
+    
+    if current_state == FormStates.waiting_for_phone:
+        # Skip phone, move to occupation
+        await callback.message.answer(
+            FORM_OCCUPATION_PROMPT,
+            reply_markup=get_form_step_keyboard(),
+            parse_mode="Markdown"
+        )
+        await state.set_state(FormStates.waiting_for_occupation)
+        
+    elif current_state == FormStates.waiting_for_occupation:
+        # Skip occupation, move to user type
+        await callback.message.answer(
+            FORM_USER_TYPE_PROMPT,
+            reply_markup=get_user_type_keyboard(),
+            parse_mode="Markdown"
+        )
+        await state.set_state(FormStates.waiting_for_user_type)
+        
+    elif current_state == FormStates.waiting_for_user_type:
+        # Can't skip user type selection, it's a choice
+        await callback.answer("⚠️ لطفاً نوع کاربری خود را انتخاب کنید.", show_alert=True)
+        return
+    
     await callback.answer()
 
 
@@ -134,7 +180,10 @@ async def process_demands(message: Message, state: FSMContext):
     demands = message.text.strip()
     
     if not demands:
-        await message.answer(ERROR_REQUIRED_FIELD)
+        await message.answer(
+            ERROR_REQUIRED_FIELD,
+            reply_markup=get_form_final_step_keyboard()
+        )
         return
     
     # Get all form data
@@ -165,12 +214,12 @@ async def process_demands(message: Message, state: FSMContext):
                     username=username
                 )
             
-            # Update user info
+            # Update user info (handle None values for skipped fields)
             UserRepository.update(
                 db,
                 user,
-                phone_number=phone_number,
-                occupation=occupation,
+                phone_number=phone_number or None,
+                occupation=occupation or None,
                 user_type=user_type
             )
             

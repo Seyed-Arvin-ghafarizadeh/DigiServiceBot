@@ -2,7 +2,18 @@
 from typing import Dict
 
 
-# Welcome message
+# Initial welcome message (before start button)
+INITIAL_WELCOME_MESSAGE = """
+🎉 به ربات خدمات دیجیتال ما خوش آمدید!
+
+ما ارائه‌دهنده خدمات دیجیتال حرفه‌ای هستیم و آماده‌ایم تا به شما در رشد کسب‌وکارتان کمک کنیم.
+
+💡 **نکته مهم:** ما برای تمامی خدمات خود مشاوره رایگان ارائه می‌دهیم.
+
+برای شروع، روی دکمه زیر کلیک کنید:
+"""
+
+# Welcome message (after start button)
 WELCOME_MESSAGE = """
 🎉 به ربات خدمات دیجیتال ما خوش آمدید!
 
@@ -206,8 +217,10 @@ BUTTON_SEND_REQUEST = "📤 ارسال درخواست"
 BUTTON_BACK_TO_SERVICES = "🔙 بازگشت به خدمات"
 BUTTON_PERSON = "👤 شخص حقیقی"
 BUTTON_ORGANIZATION = "🏢 سازمان / شرکت"
+BUTTON_RESTART = "🔄 شروع مجدد"
+BUTTON_NEXT = "➡️ بعدی"
 
 # Error messages
-ERROR_INVALID_PHONE = "⚠️ شماره تماس وارد شده معتبر نیست. لطفاً دوباره تلاش کنید."
+ERROR_INVALID_PHONE = "⚠️ شماره تماس باید دقیقاً 11 رقم باشد. لطفاً دوباره تلاش کنید."
 ERROR_REQUIRED_FIELD = "⚠️ این فیلد اجباری است. لطفاً اطلاعات را وارد کنید."
 
