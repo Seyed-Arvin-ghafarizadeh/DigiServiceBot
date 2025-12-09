@@ -9,10 +9,21 @@ from database.base import Base
 
 
 # Create engine
-engine = create_engine(
-    settings.DATABASE_URL,
-    connect_args={"check_same_thread": False} if "sqlite" in settings.DATABASE_URL else {}
-)
+# For SQLite: use check_same_thread=False
+# For PostgreSQL: use pool_pre_ping=True for connection health checks (useful for Render)
+if "sqlite" in settings.DATABASE_URL:
+    engine = create_engine(
+        settings.DATABASE_URL,
+        connect_args={"check_same_thread": False}
+    )
+else:
+    # PostgreSQL configuration for production (Render)
+    engine = create_engine(
+        settings.DATABASE_URL,
+        pool_pre_ping=True,  # Verify connections before using them
+        pool_size=5,  # Connection pool size
+        max_overflow=10  # Maximum overflow connections
+    )
 
 # Create session factory
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
