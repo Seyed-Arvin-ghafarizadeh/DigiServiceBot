@@ -84,9 +84,10 @@ async def main():
         logger.error(f"Failed to connect to Telegram API: {e}")
         logger.error("Please check:")
         logger.error("1. Your internet connection")
-        logger.error("2. BOT_TOKEN in .env file is correct")
+        logger.error("2. BOT_TOKEN environment variable is set correctly")
         logger.error("3. Firewall/proxy settings")
         logger.error("4. Telegram API is accessible from your network")
+        logger.error("5. If using proxy, verify PROXY_URL is correct")
         raise
     
     # Start polling with retry on errors

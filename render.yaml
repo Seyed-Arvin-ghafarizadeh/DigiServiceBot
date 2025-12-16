@@ -1,11 +1,11 @@
 services:
   - type: web
     name: telegram-bot
-    env: python
+    env: docker
     plan: free
-    runtime: python-3.12.0
-    buildCommand: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
-    startCommand: python main.py
+    dockerfilePath: ./Dockerfile
+    # Note: Bot uses polling, not webhook, so no web server needed
+    # This service type is required by Render but bot will run continuously via polling
     envVars:
       - key: BOT_TOKEN
         sync: false
@@ -22,6 +22,8 @@ services:
       - key: PROXY_URL
         sync: false
         allowNull: true
+      - key: RENDER
+        value: "true"
 
 databases:
   - name: bot-database

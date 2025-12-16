@@ -11,18 +11,28 @@ from database.base import Base
 # Create engine
 # For SQLite: use check_same_thread=False
 # For PostgreSQL: use pool_pre_ping=True for connection health checks (useful for Render)
-if "sqlite" in settings.DATABASE_URL:
+if "sqlite" in settings.DATABASE_URL.lower():
     engine = create_engine(
         settings.DATABASE_URL,
-        connect_args={"check_same_thread": False}
+        connect_args={"check_same_thread": False},
+        echo=False  # Set to True for SQL query debugging
     )
 else:
     # PostgreSQL configuration for production (Render)
+    # Render's DATABASE_URL is in format: postgresql://user:password@host:port/dbname
+    # Some versions might use postgres:// instead of postgresql://
+    db_url = settings.DATABASE_URL
+    if db_url.startswith("postgres://"):
+        # Convert postgres:// to postgresql:// for SQLAlchemy 2.x compatibility
+        db_url = db_url.replace("postgres://", "postgresql://", 1)
+    
     engine = create_engine(
-        settings.DATABASE_URL,
-        pool_pre_ping=True,  # Verify connections before using them
+        db_url,
+        pool_pre_ping=True,  # Verify connections before using them (important for Render)
         pool_size=5,  # Connection pool size
-        max_overflow=10  # Maximum overflow connections
+        max_overflow=10,  # Maximum overflow connections
+        pool_recycle=3600,  # Recycle connections after 1 hour (Render recommendation)
+        echo=False  # Set to True for SQL query debugging
     )
 
 # Create session factory

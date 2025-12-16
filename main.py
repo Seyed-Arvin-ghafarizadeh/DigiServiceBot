@@ -3,13 +3,14 @@ import asyncio
 import logging
 import sys
 import platform
+import os
 
 from bot.bot import main
 
-# Fix for Windows + VPN connectivity issues
+# Fix for Windows + VPN connectivity issues (only on Windows, not needed on Render)
 # Windows ProactorEventLoop doesn't work well with some VPNs
 # Switch to SelectorEventLoop for better compatibility
-if platform.system() == 'Windows':
+if platform.system() == 'Windows' and os.getenv('RENDER') is None:
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 # Configure logging
