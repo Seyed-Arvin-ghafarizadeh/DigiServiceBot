@@ -6,7 +6,7 @@ services:
     container_name: telegram-adbot
     environment:
       RENDER: "true"
-      BOT_TOKEN: "8227342648:AAGPZM1BrgPnyOMPxXWyaqnOIDEsHGG1pyM"  # Your bot token - replace if different
+      BOT_TOKEN: ""  # Your bot token - replace if different
       CONSULTANT_USERNAME: "@consultant"
       DATABASE_URL: "postgresql://botuser:botpassword@postgres:5432/botdb"
     volumes:
