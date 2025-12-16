@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
     
     BOT_TOKEN: str
-    CONSULTANT_USERNAME: str = "@ArvinAI101"
+    CONSULTANT_USERNAME: str = ""
     # Default to SQLite for local dev, Render will override with PostgreSQL URL via env var
     DATABASE_URL: str = "sqlite:///bot.db"
     API_HOST: str = "0.0.0.0"
